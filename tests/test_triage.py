@@ -138,3 +138,13 @@ def test_exhausted_budget_never_posts(monkeypatch, tmp_path):
         return fake("")(url)
 
     assert triage(CHECKS, db, transport)["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("maximum", [Decimal("-1"), Decimal("NaN"), Decimal("Infinity")])
+def test_invalid_reservation_does_not_change_budget(tmp_path, maximum):
+    db = tmp_path / "budget.db"
+    with pytest.raises(ValueError):
+        reserve(db, maximum)
+    reserve(db, Decimal("1"))
+    with pytest.raises(ValueError):
+        reserve(db, Decimal("0.01"))

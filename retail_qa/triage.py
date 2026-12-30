@@ -64,6 +64,8 @@ def validate(output, checks):
 
 
 def reserve(path, maximum):
+    if not maximum.is_finite() or maximum < 0:
+        raise ValueError("Reservation must be finite and nonnegative")
     with sqlite3.connect(path, timeout=10) as db:
         db.execute(
             "CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY, reserved TEXT, actual TEXT, timestamp TEXT)"
